@@ -47,13 +47,20 @@ def expected_path(name, kind):
 
 
 def renderings(rec):
+    import io
+    from lib.notation_page import write_csv, write_markdown
     corpus = corpus_lines()
+    md, csv_ = io.StringIO(), io.StringIO()
+    write_markdown({"record": rec}, md)
+    write_csv({"record": rec}, csv_)
     return {
         "cells.json": json.dumps(cells(rec, corpus), ensure_ascii=False, indent=1),
         "gurmukhi.txt": text_gurmukhi(rec, corpus),
         "english.txt": text_english(rec, corpus),
         "gurmukhi.html": html(rec, "gurmukhi", corpus),
         "english.html": html(rec, "english", corpus),
+        "table.md": md.getvalue(),                   # 39_notation_read.py's table (lib/notation_page), the bol by rule alone
+        "table.csv": csv_.getvalue(),
     }
 
 
@@ -2570,4 +2577,154 @@ class ThirdCutTests(unittest.TestCase):
         self.assertEqual((bare["shabad_id"], bare["source"], bare["first_line"], bare["scripture_match"]["shabad_id"]), (None, "B", None, 40701))
         self.assertIn("ref-conflict", resolve_shabad(block, parse_ref("(ਦਸਮ ਗ੍ਰੰਥ, ਜਾਪੁ ਸਾਹਿਬ)"), granth, scriptures=scriptures)["flags"])
         self.assertEqual(corpus_facts(granth, 913)["ang"], 269)                          # the Granth's path as before
+
+
+class PageReadTests(unittest.TestCase):
+    """
+    lib/notation_page: one page image -> the record the renderer reads -> a
+    table (39_notation_read.py). Synthetic ink and canned OCR lines; no
+    Tesseract. The table writers themselves are pinned by RenderTests on
+    the fixtures (table.md, table.csv).
+    """
+
+    def _page(self, w=900, h=700):
+        import numpy as np
+        img = np.full((h, w), 255, dtype=np.uint8)
+        return img
+
+    def _grid(self, img, y0, rows=2, cells=8, x0=100, pitch=90, glyph=36, bars=(4,)):
+        """Two rows of letter-sized blocks under each other, with a bar after every `bars` cells; returns the grid's box."""
+        import cv2
+        y = y0
+        for r in range(rows):
+            for k in range(cells):
+                x = x0 + k * pitch
+                cv2.rectangle(img, (x, y), (x + 22, y + glyph), 0, -1)
+            y += int(glyph * 1.9)
+        for b in bars:
+            x = x0 + b * pitch - pitch // 2
+            cv2.rectangle(img, (x, y0 - 8), (x + 4, y + 4), 0, -1)
+        return [x0 - 20, y0 - 12, x0 + cells * pitch, y + 8]
+
+    def test_the_whole_image_is_one_grid_when_asked_or_when_no_region_was_found(self):
+        try:
+            import cv2  # noqa: F401
+        except ImportError:
+            self.skipTest("cv2")
+        from lib.notation_page import read_page, table_rows, text_lines
+        img = self._page()
+        self._grid(img, 100)
+        got = read_page(img, row_engine=None, page_engines=[], whole=True, taal_key="keharwa")
+        rec = got["record"]
+        self.assertIn("whole-image", rec["flags"])
+        self.assertEqual([s["kind"] for s in rec["sections"]], ["sthai"])
+        beats = [b for s in rec["sections"] for ln in s["lines"] for b in ln["beats"]]
+        self.assertTrue(beats)
+        self.assertTrue(all(b.get("notes", 0) is None for b in beats))          # nothing read without an engine: never a silent Sa
+        self.assertEqual(rec["quality"]["unknown"], rec["quality"]["cells"])
+        self.assertEqual(rec["heading"]["taal"]["key"], "keharwa")
+        self.assertTrue(all(t.startswith("?") or t.startswith("@") for t in text_lines(got)))
+        rows = table_rows(rec)
+        self.assertEqual(rows[0]["section"], "Sthai 1")
+        self.assertTrue(all(c["swar"] == "?" and c["unknown"] for c in rows[0]["columns"]))
+        # the same with no page engine and no --whole: no line, no region, so the ink is the grid
+        again = read_page(img, row_engine=None, page_engines=[], whole=False)
+        self.assertIn("whole-image", again["record"]["flags"])
+        self.assertEqual(again["record"]["heading"], None)
+        self.assertEqual(again["record"]["sections"][0]["lines"][0]["kind"], "free")
+
+    def test_canned_page_lines_give_the_heading_the_sections_and_the_grids(self):
+        try:
+            import cv2  # noqa: F401
+        except ImportError:
+            self.skipTest("cv2")
+        from lib.notation_page import read_page
+        img = self._page(900, 900)
+        g1 = self._grid(img, 200)
+        g2 = self._grid(img, 520)
+
+        class Fake:
+            psm = 3
+
+            def __init__(self, lines):
+                self.lines = lines
+
+            def recognise(self, path, lang):
+                return [dict(l) for l in self.lines]
+
+        heading = [{"bbox": [300, 100, 600, 140], "text": "ਰਾਗ :--ਪਹਾੜੀ", "conf": 0.9, "words": []},
+                   {"bbox": [600, 150, 860, 185], "text": "ਤਾਲ :--ਕਹਰਵਾ", "conf": 0.9, "words": []}]
+        rows = [{"bbox": [g1[0], g1[1] + 12, g1[2], g1[1] + 48], "text": "ਸ ਰ ਗ ਮ | ਪ ਧ ਨ ਸ", "conf": 0.8, "words": []},
+                {"bbox": [300, 470, 460, 505], "text": "*ਅੰਤਰਾ*", "conf": 0.8, "words": []},
+                {"bbox": [g2[0], g2[1] + 12, g2[2], g2[1] + 48], "text": "ਪ ਧ ਨ ਸ | ਸ ਨ ਧ ਪ", "conf": 0.8, "words": []}]
+        got = read_page(img, row_engine=None, page_engines=[Fake(heading + rows)])
+        rec = got["record"]
+        self.assertEqual(rec["heading"]["raag"]["key"], "pahadi")
+        self.assertEqual((rec["heading"]["taal"]["key"], rec["heading"]["taal"]["matras"]), ("keharwa", 8))
+        self.assertEqual([r["role"] for r in got["regions"]], ["heading", "heading", "grid", "section", "grid"])
+        self.assertEqual([(s["kind"], s["n"]) for s in rec["sections"]], [("sthai", 1), ("antara", 1)])
+        self.assertNotIn("whole-image", rec["flags"])
+        # --taal overrides what the heading said; the sparse pass keeps only what names something
+        over = read_page(img, row_engine=None, page_engines=[Fake(heading + rows)], taal_key="teentaal")
+        self.assertEqual(over["record"]["heading"]["taal"]["matras"], 16)
+        self.assertEqual(over["record"]["heading"]["raag"]["key"], "pahadi")
+
+        class Sparse(Fake):
+            psm = 11
+        got2 = read_page(img, row_engine=None, page_engines=[Fake(rows), Sparse(heading + [
+            {"bbox": [g1[0] + 5, g1[1] + 14, g1[0] + 60, g1[1] + 46], "text": "ਸ ਰ", "conf": 0.3, "words": []}])])
+        self.assertEqual(got2["record"]["heading"]["raag"]["key"], "pahadi")
+        self.assertEqual(len([l for l in got2["lines"] if l["text"] == "ਸ ਰ"]), 0)
+
+    def test_a_label_the_page_ocr_missed_splits_the_grid_and_heads_the_section_below(self):
+        from lib.notation_page import label_row, merge_overlapping, split_at_label, _is_noise
+        self.assertEqual(label_row({"cells": 1, "role": "swar", "text": "*ਅੰਤਰਾ*"}), ("antara", None))
+        self.assertEqual(label_row({"cells": 2, "role": "bol", "text": "ਅੰਤਰਾ ੨"}), ("antara", 2))
+        self.assertEqual(label_row({"cells": 1, "role": "swar", "text": "ਔਤਰਾ"}), ("antara", None))        # the OCR's ਔ for ਅੰ
+        for text in ("ਸ ਰ ਗ", "ਅੰਤ", "ਸਥਾ", "ਸ ਤਿ", ""):
+            self.assertIsNone(label_row({"cells": 1, "role": "swar", "text": text}), text)
+        self.assertIsNone(label_row({"cells": 9, "role": "swar", "text": "ਅੰਤਰਾ"}))
+        self.assertIsNone(label_row({"cells": 1, "role": "marker", "text": "ਅੰਤਰਾ"}))
+        got = {"rows": [{"y0": 100, "y1": 140, "cells": 8, "role": "swar", "text": "ਸ ਰ ਗ ਮ"},
+                        {"y0": 200, "y1": 230, "cells": 1, "role": "swar", "text": "“ਅੰਤਰਾ”"},
+                        {"y0": 260, "y1": 300, "cells": 8, "role": "swar", "text": "ਪ ਧ ਨ ਸ"}]}
+        lab, above, below = split_at_label(got, [10, 90, 900, 320])
+        self.assertEqual((lab, above, below), (("antara", None), [10, 90, 900, 199], [10, 231, 900, 320]))
+        self.assertIsNone(split_at_label({"rows": got["rows"][:1]}, [10, 90, 900, 320]))
+        # overlapping grids: one section's are one grid, another section's begins where the first ends
+        a, b = {"kind": "sthai"}, {"kind": "antara"}
+        self.assertEqual(merge_overlapping([(a, [0, 0, 100, 200], None), (a, [0, 150, 100, 400], None)]),
+                         [(a, [0, 0, 100, 400], None)])
+        self.assertEqual(merge_overlapping([(a, [0, 0, 100, 200], None), (b, [0, 150, 100, 400], None)]),
+                         [(a, [0, 0, 100, 200], None), (b, [0, 200, 100, 400], None)])
+        self.assertEqual(merge_overlapping([(a, [0, 0, 100, 200], None), (a, [0, 205, 100, 400], None)]),
+                         [(a, [0, 0, 100, 200], None), (a, [0, 205, 100, 400], None)])
+        self.assertTrue(_is_noise({"beats": [{"notes": None, "raw": "?"}]}))
+        self.assertFalse(_is_noise({"beats": [{"notes": [{"s": "S"}]}]}))
+        self.assertFalse(_is_noise({"beats": [{"notes": None}, {"notes": None}, {"notes": None}]}))
+
+    def test_the_table_follows_the_renderers_cells_and_the_overlay_has_the_pages_size(self):
+        from lib.notation_page import debug_overlay, header_facts, table_rows
+        for name in NAMES:
+            rec = fill_defaults(fixture(name))
+            rows, base = table_rows(rec), cells(rec)
+            self.assertEqual(len(rows), len(base))
+            for row, b in zip(rows, base):
+                self.assertEqual([c["swar"] for c in row["columns"]], b["swar_en"])
+                self.assertEqual([c["m"] for c in row["columns"]], b["matras"])
+                self.assertEqual([c["mark"] for c in row["columns"]], b["marks"])
+                self.assertEqual([c["vibhag"] for c in row["columns"]], b["vibhag"])
+        facts = dict(header_facts(fill_defaults(fixture("teentaal-sthai"))))
+        self.assertTrue(facts["Taal"].startswith("Teentaal (16 matras"))
+        try:
+            import numpy as np
+        except ImportError:
+            self.skipTest("numpy")
+        img = np.full((300, 400), 255, dtype=np.uint8)
+        rec = fill_defaults(fixture("teentaal-sthai"))
+        out = debug_overlay(img, {"record": rec, "regions": [{"role": "grid", "bbox": [10, 10, 390, 290], "text": ""}],
+                                  "grids": [{"region": [10, 10, 390, 290], "bbox": [10, 10, 390, 290], "bars_dbg": [100, 200],
+                                             "columns_dbg": [[30.0, 60.0], [120.0]], "rows": [{"y0": 20, "y1": 60, "role": "swar", "cells": 3, "text": ""}]}]})
+        self.assertEqual(out.shape[:2], img.shape[:2])
+        self.assertEqual(debug_overlay(img, {"record": {"sections": []}, "regions": [], "grids": []}).shape[:2], img.shape[:2])
 
