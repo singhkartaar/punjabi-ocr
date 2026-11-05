@@ -296,6 +296,47 @@ the same account, so they share the limit: run one at a time. Short
 works of a page or two (the Raags-PU excerpts) go into one release for
 all of them with `--release <name>` instead of a release apiece.
 
+## 5c. Reading one notation page
+
+One page, no book: a page image (PNG, JPG, TIFF), one page of a PDF, or a
+bare crop of a grid, read with the same grid reader the book route uses
+and written as an English table -- the swaras in the Latin convention
+(S R G M P D N; komal in lowercase; tivra Ma as m; taar S'; mandra S,; a
+held beat -; a rest *; a cell nothing could read ?), the sung syllables
+romanised by rule, the taal's markers (x 2 0 3) and the matras, column by
+column. Nothing is translated: a notation is transliterated, token for
+token.
+
+```
+python 39_notation_read.py page.png                                   # Markdown on stdout
+python 39_notation_read.py page.png --taal teentaal --format csv --out page.csv
+python 39_notation_read.py book.pdf --page 83 --format html --out p83.html
+python 39_notation_read.py grid-crop.png --whole --taal keharwa       # the image is the grid: no heading, no layout
+python 39_notation_read.py page.png --debug out/                      # out/page.overlay.png, .layout.json, .md
+```
+
+The heading names the raag and the taal when the OCR reads it (three
+Tesseract passes: psm 3, psm 4 for the sparse grid rows, psm 11 for a
+lone heading); `--taal` supplies or overrides the taal (a crop has no
+heading), and without one the rows are free, with no matras and no
+markers. `--style key=value` sets what a manifest's `style` would
+(`swar_row=below`, `marker_row=above`, `table=ruled`, `shabad_position=after`
+...). A section label the page OCR missed but the grid reader saw
+("*ਅੰਤਰਾ*" between the grids) splits the grid there, flagged
+`label-in-grid`; a row of one or two cells none of which was read is
+dropped as noise, flagged `noise-rows`. `--gurmukhi` adds the Gurmukhi
+rows to the Markdown table; `--format json` writes the record itself
+(the shape of `docs/output-format.md`'s `sections`) with the table and
+the regions.
+
+The overlay (`--debug`) is the page with what was found drawn on it: the
+layout's regions by role, each grid's bars and column centres, its rows
+by role (swar, bol, marker, matra, kan) and every line's Latin reading at
+its left edge, red where a beat was unread. It is how a page that reads
+badly is looked at before anything is changed: the reader itself
+(`lib/notation_grid.py`) is not touched by this command, and what it
+leaves unread stays `?` in the table.
+
 ## 6. Paid services, only through a cap
 
 Every paid call (Google Vision for OCR, Gemini through Vertex for

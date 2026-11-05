@@ -165,6 +165,9 @@ every grid, and the grid read into a structured record with its confidence
 reviewed on a mid-book window against its crops before it runs whole; the
 review page is written by `30_notation_gt.py --mid`. See `docs/runbook.md`
 §5a and `docs/output-format.md`.
+One page on its own, with no book around it -- an image, a PDF page or a bare
+crop of a grid -- is read into an English table of its music by
+`39_notation_read.py` (`docs/runbook.md` §5c).
 
 ## Paid services, if you choose
 

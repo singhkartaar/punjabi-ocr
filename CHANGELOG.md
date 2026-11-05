@@ -1,5 +1,17 @@
 # Changelog -- punjabi-ocr
 
+## 1.3.1 (unreleased)
+
+- `39_notation_read.py`: one notation page -- an image, a PDF page or a bare
+  crop of a grid -- read with the book route's grid reader and written as
+  an English table (Markdown, CSV, HTML or JSON): the swaras in the Latin
+  convention, the bol romanised by rule, the taal's markers and matras,
+  column by column; `--debug` draws what was found on the page. The
+  logic is `lib/notation_page.py` (a new module), which reads the page
+  with three Tesseract passes, cuts it with `lib/notation_layout`, reads
+  every grid with `lib/notation_grid` and renders through
+  `lib/notation_render`; the reader itself is unchanged.
+
 ## 1.3.0
 
 Keertan notation books. A work declared `kind: notation` (a book of
