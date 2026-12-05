@@ -96,6 +96,23 @@ class VocabTests(unittest.TestCase):
         self.assertNotIn("thaat", parse_heading("ਰਾਗ ਬਸੰਤ ਤੀਨ ਤਾਲ")["raag"])
         self.assertEqual(section_label("ਔਤਰਾ"), ("antara", None))                # the OCR's ਔ for ਅੰ
 
+    def test_a_form_of_a_raag_is_a_raag_of_its_own(self):
+        # the owner's ruling, 5 December 2026: a spelling is folded, a form is not. Yaman Kalyan, Suha and Gauri Purbi Dipki
+        # were spellings of Yaman, Suhi and Gauri Purbi; ਬੈਰਾਗੀ was one of Bairari (no book misreads ਬੈਰਾੜੀ so: it is
+        # Bairagi Bhairav). Asavari Sudhang and Megh Malhar stay the names of Asavari and Megh.
+        rows = [("ਰਾਗ ਯਮਨ ਕਲਿਆਣ", "yaman_kalyan", "yaman"), ("ਰਾਗ ਯਮਨ", "yaman", None), ("ਈਮਨ", "yaman", None),
+                ("ਰਾਗ ਸੂਹਾ", "suha", None), ("ਰਾਗੁ ਸੂਹੀ", "suhi", None),
+                ("ਗਉੜੀ ਪੂਰਬੀ ਦੀਪਕੀ", "gauri_purbi_dipki", "gauri"), ("ਗਉੜੀ ਪੂਰਬੀ", "gauri_purbi", "gauri"), ("ਗਉੜੀ ਦੀਪਕੀ", "gauri_dipki", "gauri"),
+                ("ਰਾਗ ਬੈਰਾਗੀ ਭੈਰਵ", "bairagi_bhairav", "bhairav"), ("ਰਾਗੁ ਬੈਰਾੜੀ", "bairari", None), ("ਰਾਗ ਬੈਰਾਟੀ", "bairari", None),
+                ("ਆਸਾਵਰੀ ਸੁਧੰਗ", "asavari", "asa"), ("ਮੇਘ ਮਲਾਰ", "megh", "malhar")]
+        for text, key, parent in rows:
+            with self.subTest(raag=text):
+                got = normalise_raag(text)
+                self.assertEqual((got["key"], got["parent"]), (key, parent))
+        self.assertNotEqual(normalise_raag("ਰਾਗ ਬੈਰਾਗੀ")["key"], "bairari")
+        self.assertEqual(normalise_raag("Yaman Kalyan", "en")["key"], "yaman_kalyan")
+        self.assertEqual(normalise_raag("Gauree Poorbee Deepkee", "en")["key"], "gauri_purbi_dipki")
+
     def test_keys_are_slugs_and_aliases_unique_within_a_script(self):
         seen_pa, seen_en = {}, {}
         for key, r in RAAGS.items():

@@ -1,5 +1,5 @@
 {
- "version": "2026.12.2",
+ "version": "2026.12.3",
  "_about": "Raags, taals and notation symbols the keertan books print, keyed once for both the pipeline and the web app. The mirror packages/search-core/src/notation-vocab.json must be byte-identical (tools/sync-notation-vocab.mjs). English aliases marked in `banidb` are the spellings BaniDB's /v2/raags returns; the corpus's shabads.raag is checked against them by a corpus-gated test. Sections carry Devanagari and Latin labels too; a Paluskar book (sam 1, khali +, tali as matra numbers, duration marks under the bols) is not parsed in this version. `also` (optional, on a raag or a taal) lists the other names it is commonly known by, for display beside `pa`/`en` (Chautaal / Chartaal); every one is an alias too. thaats: the ten thaats a heading may name beside its raag (\"ਬਸੰਤ (ਪੂਰਵੀ ਥਾਟ)\"); the thaat named is kept with the raag, never read as the raag.",
  "raags": [
   {
@@ -188,15 +188,34 @@
    "aliases": {
     "pa": [
      "ਗਉੜੀ ਪੂਰਬੀ",
-     "ਗੌੜੀ ਪੂਰਬੀ",
-     "ਗਉੜੀ ਪੂਰਬੀ ਦੀਪਕੀ"
+     "ਗੌੜੀ ਪੂਰਬੀ"
     ],
     "en": [
      "Gauree Poorbee",
      "Gauri Purbi",
      "Gauri Poorvi",
-     "Gauree Poorbee Deepkee",
      "Gaorhee Poorbee"
+    ]
+   }
+  },
+  {
+   "key": "gauri_purbi_dipki",
+   "en": "Gauri Purbi Dipki",
+   "pa": "ਗਉੜੀ ਪੂਰਬੀ ਦੀਪਕੀ",
+   "kind": "raag",
+   "in_ggs": true,
+   "parent": "gauri",
+   "thaat": "purvi",
+   "aliases": {
+    "pa": [
+     "ਗਉੜੀ ਪੂਰਬੀ ਦੀਪਕੀ",
+     "ਗੌੜੀ ਪੂਰਬੀ ਦੀਪਕੀ"
+    ],
+    "en": [
+     "Gauree Poorbee Deepkee",
+     "Gauri Purbi Dipki",
+     "Gauri Purbi Deepki",
+     "Gaorhee Poorbee Deepkee"
     ]
    }
   },
@@ -621,7 +640,7 @@
     "pa": [
      "ਬੈਰਾੜੀ",
      "ਬੈਰਾਰੀ",
-     "ਬੈਰਾਗੀ"
+     "ਬੈਰਾਟੀ"
     ],
     "en": [
      "Raag Baihaaree",
@@ -687,8 +706,7 @@
    "thaat": "kafi",
    "aliases": {
     "pa": [
-     "ਸੂਹੀ",
-     "ਸੂਹਾ"
+     "ਸੂਹੀ"
     ],
     "en": [
      "Raag Soohee",
@@ -1807,6 +1825,24 @@
    }
   },
   {
+   "key": "bairagi_bhairav",
+   "en": "Bairagi Bhairav",
+   "pa": "ਬੈਰਾਗੀ ਭੈਰਵ",
+   "kind": "raag",
+   "in_ggs": false,
+   "parent": "bhairav",
+   "thaat": "bhairav",
+   "aliases": {
+    "pa": [
+     "ਬੈਰਾਗੀ ਭੈਰਵ",
+     "ਬੈਰਾਗੀ ਭੈਰਉ"
+    ],
+    "en": [
+     "Bairagi Bhairav"
+    ]
+   }
+  },
+  {
    "key": "khamaj",
    "en": "Khamaj",
    "pa": "ਖਮਾਜ",
@@ -1997,18 +2033,37 @@
    "aliases": {
     "pa": [
      "ਯਮਨ",
-     "ਯਮਨ ਕਲਿਆਣ",
      "ਈਮਨ",
-     "ਜਮਨ",
-     "ਯਮਨ ਕਲਿਆਨ",
-     "ਈਮਨ ਕਲਿਆਣ"
+     "ਜਮਨ"
     ],
     "en": [
      "Yaman",
-     "Yaman Kalyan",
      "Iman",
      "Aiman",
      "Eman"
+    ]
+   }
+  },
+  {
+   "key": "yaman_kalyan",
+   "en": "Yaman Kalyan",
+   "pa": "ਯਮਨ ਕਲਿਆਣ",
+   "kind": "raag",
+   "in_ggs": false,
+   "parent": "yaman",
+   "thaat": "kalyan",
+   "aliases": {
+    "pa": [
+     "ਯਮਨ ਕਲਿਆਣ",
+     "ਯਮਨ ਕਲਿਆਨ",
+     "ਈਮਨ ਕਲਿਆਣ",
+     "ਈਮਨ ਕਲਿਆਨ",
+     "ਜਮਨ ਕਲਿਆਣ"
+    ],
+    "en": [
+     "Yaman Kalyan",
+     "Yaman Kalyaan",
+     "Iman Kalyan"
     ]
    }
   },
@@ -2067,6 +2122,24 @@
     "en": [
      "Adana",
      "Adaana"
+    ]
+   }
+  },
+  {
+   "key": "suha",
+   "en": "Suha",
+   "pa": "ਸੂਹਾ",
+   "kind": "raag",
+   "in_ggs": false,
+   "parent": null,
+   "thaat": "kafi",
+   "aliases": {
+    "pa": [
+     "ਸੂਹਾ"
+    ],
+    "en": [
+     "Suha",
+     "Sooha"
     ]
    }
   },
