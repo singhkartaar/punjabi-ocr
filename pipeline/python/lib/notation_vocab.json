@@ -1,5 +1,5 @@
 {
- "version": "2026.12.3",
+ "version": "2026.12.4",
  "_about": "Raags, taals and notation symbols the keertan books print, keyed once for both the pipeline and the web app. The mirror packages/search-core/src/notation-vocab.json must be byte-identical (tools/sync-notation-vocab.mjs). English aliases marked in `banidb` are the spellings BaniDB's /v2/raags returns; the corpus's shabads.raag is checked against them by a corpus-gated test. Sections carry Devanagari and Latin labels too; a Paluskar book (sam 1, khali +, tali as matra numbers, duration marks under the bols) is not parsed in this version. `also` (optional, on a raag or a taal) lists the other names it is commonly known by, for display beside `pa`/`en` (Chautaal / Chartaal); every one is an alias too. thaats: the ten thaats a heading may name beside its raag (\"ਬਸੰਤ (ਪੂਰਵੀ ਥਾਟ)\"); the thaat named is kept with the raag, never read as the raag.",
  "raags": [
   {
@@ -2034,26 +2034,7 @@
     "pa": [
      "ਯਮਨ",
      "ਈਮਨ",
-     "ਜਮਨ"
-    ],
-    "en": [
-     "Yaman",
-     "Iman",
-     "Aiman",
-     "Eman"
-    ]
-   }
-  },
-  {
-   "key": "yaman_kalyan",
-   "en": "Yaman Kalyan",
-   "pa": "ਯਮਨ ਕਲਿਆਣ",
-   "kind": "raag",
-   "in_ggs": false,
-   "parent": "yaman",
-   "thaat": "kalyan",
-   "aliases": {
-    "pa": [
+     "ਜਮਨ",
      "ਯਮਨ ਕਲਿਆਣ",
      "ਯਮਨ ਕਲਿਆਨ",
      "ਈਮਨ ਕਲਿਆਣ",
@@ -2061,6 +2042,10 @@
      "ਜਮਨ ਕਲਿਆਣ"
     ],
     "en": [
+     "Yaman",
+     "Iman",
+     "Aiman",
+     "Eman",
      "Yaman Kalyan",
      "Yaman Kalyaan",
      "Iman Kalyan"
