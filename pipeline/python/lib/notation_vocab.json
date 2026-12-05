@@ -1,11 +1,17 @@
 {
- "version": "2026.10.1",
- "_about": "Raags, taals and notation symbols the keertan books print, keyed once for both the pipeline and the web app. The mirror packages/search-core/src/notation-vocab.json must be byte-identical (tools/sync-notation-vocab.mjs). English aliases marked in `banidb` are the spellings BaniDB's /v2/raags returns; the corpus's shabads.raag is checked against them by a corpus-gated test. Sections carry Devanagari and Latin labels too; a Paluskar book (sam 1, khali +, tali as matra numbers, duration marks under the bols) is not parsed in this version.",
+ "version": "2026.12.1",
+ "_about": "Raags, taals and notation symbols the keertan books print, keyed once for both the pipeline and the web app. The mirror packages/search-core/src/notation-vocab.json must be byte-identical (tools/sync-notation-vocab.mjs). English aliases marked in `banidb` are the spellings BaniDB's /v2/raags returns; the corpus's shabads.raag is checked against them by a corpus-gated test. Sections carry Devanagari and Latin labels too; a Paluskar book (sam 1, khali +, tali as matra numbers, duration marks under the bols) is not parsed in this version. `also` (optional, on a raag or a taal) lists the other names it is commonly known by, for display beside `pa`/`en` (Chautaal / Chartaal); every one is an alias too.",
  "raags": [
   {
    "key": "sri_raag",
    "en": "Sri Raag",
    "pa": "ਸਿਰੀ ਰਾਗ",
+   "also": {
+    "pa": [
+     "ਸ੍ਰੀ ਰਾਗ"
+    ],
+    "en": []
+   },
    "kind": "raag",
    "in_ggs": true,
    "ggs_order": 1,
@@ -28,7 +34,8 @@
      "Sri Rag",
      "Shri Raag",
      "Sriraag",
-     "Sirree Raag"
+     "Sirree Raag",
+     "Siri Raag"
     ]
    },
    "banidb": "Siree Raag"
@@ -2936,6 +2943,14 @@
    "key": "teentaal",
    "en": "Teentaal",
    "pa": "ਤਿੰਨ ਤਾਲ",
+   "also": {
+    "pa": [
+     "ਤ੍ਰਿਤਾਲ"
+    ],
+    "en": [
+     "Trital"
+    ]
+   },
    "matras": 16,
    "vibhag": [
     4,
@@ -3019,6 +3034,14 @@
    "key": "punjabi_theka",
    "en": "Punjabi Theka",
    "pa": "ਪੰਜਾਬੀ ਠੇਕਾ",
+   "also": {
+    "pa": [
+     "ਸਿਤਾਰਖਾਨੀ"
+    ],
+    "en": [
+     "Sitarkhani"
+    ]
+   },
    "matras": 16,
    "vibhag": [
     4,
@@ -3100,6 +3123,14 @@
    "key": "sooltaal",
    "en": "Sooltaal",
    "pa": "ਸੂਲ ਤਾਲ",
+   "also": {
+    "pa": [
+     "ਸੂਲ ਫਾਖਤਾ"
+    ],
+    "en": [
+     "Sool Fakhta"
+    ]
+   },
    "matras": 10,
    "vibhag": [
     2,
@@ -3148,6 +3179,14 @@
    "key": "ektaal",
    "en": "Ektaal",
    "pa": "ਏਕ ਤਾਲ",
+   "also": {
+    "pa": [
+     "ਇਕਤਾਲਾ"
+    ],
+    "en": [
+     "Iktala"
+    ]
+   },
    "matras": 12,
    "vibhag": [
     2,
@@ -3197,6 +3236,14 @@
    "key": "chautaal",
    "en": "Chautaal",
    "pa": "ਚੌਤਾਲ",
+   "also": {
+    "pa": [
+     "ਚਾਰਤਾਲ"
+    ],
+    "en": [
+     "Chartaal"
+    ]
+   },
    "matras": 12,
    "vibhag": [
     2,
@@ -3236,7 +3283,8 @@
      "Chautaal",
      "Chautal",
      "Char Taal",
-     "Chartal"
+     "Chartal",
+     "Chartaal"
     ]
    },
    "uncertain": "printed two ways: 2x6 with x 0 2 0 3 4, or 4+4+2+2 with x 2 3 4; the matra check does not fail on it"
@@ -3245,6 +3293,14 @@
    "key": "ada_chautaal",
    "en": "Ada Chautaal",
    "pa": "ਆੜਾ ਚੌਤਾਲ",
+   "also": {
+    "pa": [
+     "ਆੜਾ ਚਾਰਤਾਲ"
+    ],
+    "en": [
+     "Ada Chartaal"
+    ]
+   },
    "matras": 14,
    "vibhag": [
     2,
@@ -3284,7 +3340,8 @@
     "en": [
      "Ada Chautaal",
      "Ara Chautal",
-     "Adachautal"
+     "Adachautal",
+     "Ada Chartaal"
     ]
    }
   },
@@ -3581,6 +3638,14 @@
    "key": "chachar",
    "en": "Chachar",
    "pa": "ਚਾਚਰ",
+   "also": {
+    "pa": [
+     "ਚੰਚਲ"
+    ],
+    "en": [
+     "Chanchal"
+    ]
+   },
    "matras": 14,
    "vibhag": [
     3,

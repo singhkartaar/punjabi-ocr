@@ -294,10 +294,12 @@ def main():
         got = render(args.book, args.pages, args.keertan_dir, args.out, args.workers)
         print(json.dumps(got, ensure_ascii=False))
     elif args.cmd == "vocab":
+        # one entry a raag and a taal, with the other names it is commonly known by (`also`: Chautaal / Chartaal) for the
+        # page's list; the aliases are only matched against what is typed, never listed
         print(json.dumps({"version": VOCAB_VERSION,
-                          "raags": [{"key": k, "en": v.get("en"), "pa": v.get("pa"), "parent": v.get("parent"),
+                          "raags": [{"key": k, "en": v.get("en"), "pa": v.get("pa"), "also": v.get("also") or {}, "parent": v.get("parent"),
                                      "aliases": v.get("aliases") or {}} for k, v in RAAGS.items()],
-                          "taals": [{"key": k, "en": v.get("en"), "pa": v.get("pa"), "matras": v.get("matras"),
+                          "taals": [{"key": k, "en": v.get("en"), "pa": v.get("pa"), "also": v.get("also") or {}, "matras": v.get("matras"),
                                      "aliases": v.get("aliases") or {}} for k, v in TAALS.items()]}, ensure_ascii=False))
     elif args.cmd == "records":
         s = build(args.book, args.keertan_dir, args.out, args.notations_dir, args.marks_dir, no_images=args.no_images)

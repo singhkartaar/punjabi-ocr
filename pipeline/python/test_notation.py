@@ -2671,6 +2671,28 @@ class MarksTests(unittest.TestCase):
             self.assertEqual(len(rec["images"][0]["sha256"]), 64)
             self.assertEqual(validate(rec), [])
 
+    def test_the_other_names_a_raag_or_taal_is_known_by_are_its_own(self):
+        # the page lists one entry a raag and a taal, named with the other names it goes by (Chautaal / Chartaal, 5 December 2026);
+        # every such name must be read back as that entry
+        from lib.notation_vocab import RAAGS, TAALS, normalise_raag, normalise_taal
+        self.assertEqual(TAALS["chautaal"]["also"], {"pa": ["ਚਾਰਤਾਲ"], "en": ["Chartaal"]})
+        seen = 0
+        for table, read in ((RAAGS, normalise_raag), (TAALS, normalise_taal)):
+            for key, e in table.items():
+                for lang in ("pa", "en"):
+                    for name in (e.get("also") or {}).get(lang, []):
+                        seen += 1
+                        self.assertIn(name, e["aliases"][lang], key)
+                        self.assertEqual((read(name)["key"], read(name)["method"]), (key, "alias"), name)
+        self.assertGreaterEqual(seen, 15)
+
+    def test_a_taal_the_owner_picked_keeps_its_matras_whatever_was_typed(self):
+        from lib.notation_marks import _taal_of
+        self.assertEqual(_taal_of({"printed": "Char Taal", "key": "chautaal"})["matras"], 12)
+        self.assertEqual(_taal_of({"printed": "ਚਾਰਤਾਲ (ਅਸਥਾਈ) as printed", "key": "chautaal"})["matras"], 12)     # a name the vocabulary cannot read
+        self.assertEqual(_taal_of({"printed": "ਝਪਤਾਲ", "key": "teentaal"})["matras"], 16)                        # the key is the owner's word
+        self.assertIsNone(_taal_of({"printed": "ਕੋਈ ਤਾਲ", "key": None})["key"])
+
     def test_a_description_and_the_notation_after_it_on_one_page_keep_their_own_crops(self):
         # Prachin Reet Ratnavali part 1, p. 55 (5 December 2026): the raag's description down to the shabad's heading, the notation
         # from there; the description's crop was written under the notation's first name and overwrote it

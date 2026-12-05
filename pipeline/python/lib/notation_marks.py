@@ -35,7 +35,7 @@ import re
 
 from lib.notation import SCHEMA_VERSION, VOCAB_VERSION, content_hash, make_id
 from lib.notation_review import _overlap_1d, iou
-from lib.notation_vocab import normalise_raag, normalise_taal, raag_key_from_corpus
+from lib.notation_vocab import normalise_raag, normalise_taal, raag_key_from_corpus, taal_info
 from lib.paths import MARKS_DIR
 
 MARKS_VERSION = "0.1.0"
@@ -235,7 +235,8 @@ def _taal_of(taal: dict | None) -> dict | None:
         return None
     got = normalise_taal(taal.get("printed") or taal.get("key") or "")
     key = taal.get("key") or got["key"]
-    return {"printed": taal.get("printed"), "key": key, "matras": got["matras"], "laya": got["laya"],
+    matras = got["matras"] if got["key"] == key else (taal_info(key) or {}).get("matras")      # the key the owner picked names the matras, whatever was typed
+    return {"printed": taal.get("printed"), "key": key, "matras": matras, "laya": got["laya"],
             "confidence": 1.0 if taal.get("key") else got["confidence"]}
 
 
