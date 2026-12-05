@@ -1,6 +1,7 @@
 # Notation page reader: where it stands, and how to resume
 
-Branch `notation-page-reader`, cut from `music-notations-second-cut` at `5129f94`.
+Branch `notation-page-reader`, cut from `music-notations-second-cut` at `5129f94`,
+with that branch merged in again at `f8dbdcb`.
 This file is a working note for picking the branch up again; delete it before
 the branch is merged or exported.
 
@@ -82,12 +83,14 @@ python -m unittest test_ocr test_writings test_notation
 python 39_notation_read.py $OCR_DIR/sangeet-sagar/pages/0083.png --style shabad_position=after --style cut=page --debug /tmp/ntn
 ```
 
-**First thing to do: bring the base in.** `music-notations-second-cut` has
-moved since the branch was cut (`f8dbdcb`, the marks: `lib/notation_marks.py`,
-`38_notation_marks.py`). Merging it conflicts in one place,
-`pipeline/python/test_notation.py`: both sides append test classes at the end
-of the file. Keep both blocks, one after the other; nothing else overlaps.
-Script number 39 is still free there.
+**The base is in, as of 5 December 2026.** `music-notations-second-cut` at
+`f8dbdcb` (the marks: `lib/notation_marks.py`, `38_notation_marks.py`) is
+merged into the branch. The one conflict was `pipeline/python/test_notation.py`,
+where both sides append test classes at the end of the file: both are kept,
+`MarksTests` as the base has it, then `PageReadTests`. After the merge: 380
+tests, OK; Sangeet Sagar p. 83 still reads 96 cells with none unread, its swar
+and bol tokens equal to the stored `sargam_en`. If the base moves again, the
+same file is where it will meet this branch. Script number 39 is still free.
 
 ## Open questions
 
