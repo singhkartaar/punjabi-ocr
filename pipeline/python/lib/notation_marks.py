@@ -287,10 +287,10 @@ def description_note(mark: dict, n: int, book: str, book_dir: str, images_dir: s
     """A raag-description mark as a raags.jsonl note (32 builds it into raag_notes)."""
     ext = extent_of(mark)
     raag = _raag_of(mark.get("raag")) or {}
-    nid = "%s:%04d:%d" % (book, mark["start"]["page"], MANUAL_SEQ + n)
+    # its own name on disk (<book>-raag-PPPP-mN-1.png): a description and the notation after it start on the same page,
+    # and a crop written under the notation's name (book-PPPP-901-1.png) would overwrite the notation's first crop
+    nid = "%s:raag:%04d:m%d" % (book, mark["start"]["page"], n)
     images = _cut_images(nid, ext, book_dir, images_dir, page_files) if cut else []
-    for im in images:
-        im["file"] = im["file"].replace(nid.replace(":", "-"), "%s-raag-%04d-m%d" % (book, mark["start"]["page"], n))
     return {"n": n, "book_key": book, "raag": {"printed": raag.get("printed"), "key": raag.get("key"),
                                                "parent_key": raag.get("parent_key"), "confidence": raag.get("confidence")},
             "heading": (mark.get("raag") or {}).get("printed") or "", "page": mark["start"]["page"], "pages": pages_of(mark),

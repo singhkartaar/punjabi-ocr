@@ -2671,6 +2671,29 @@ class MarksTests(unittest.TestCase):
             self.assertEqual(len(rec["images"][0]["sha256"]), 64)
             self.assertEqual(validate(rec), [])
 
+    def test_a_description_and_the_notation_after_it_on_one_page_keep_their_own_crops(self):
+        # Prachin Reet Ratnavali part 1, p. 55 (5 December 2026): the raag's description down to the shabad's heading, the notation
+        # from there; the description's crop was written under the notation's first name and overwrote it
+        import numpy as np
+        import cv2
+        from lib.notation_marks import _sha256, description_note, mark_to_record, seq_for
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "pages"))
+            img = np.full((2400, 1600), 255, np.uint8); img[300:340, 100:1500] = 0; img[1800:1840, 100:900] = 0
+            cv2.imwrite(os.path.join(d, "pages", "0055.png"), img)
+            desc = self._mark("md", (55, 200), (55, 1400), sid=None, kind="description")
+            nota = self._mark("mn", (55, 1400), (55, 2300))
+            marks = [desc, nota]
+            images, files = os.path.join(d, "images"), {55: "0055.png"}
+            rec = mark_to_record(nota, self._book(), {}, seq_for(nota, marks), d, images, files)
+            note = description_note(desc, 1, "test-book", d, images, files)
+            self.assertEqual(rec["images"][0]["file"], "images/test-book-0055-901-1.png")
+            self.assertEqual(note["image"]["file"], "images/test-book-raag-0055-m1-1.png")
+            for im in (rec["images"][0], note["image"]):                                    # each file is there, and is the bytes its record names
+                self.assertEqual(_sha256(os.path.join(d, im["file"])), im["sha256"])
+                self.assertEqual(_sha256(os.path.join(d, im["thumb"])), im["thumb_sha256"])
+            self.assertEqual((rec["images"][0]["h"], note["image"]["h"]), (900 + 48, 1200 + 48))
+
     def _parser(self, nid, pages, y0, y1, sid=1248, raag="gujri"):
         rec = _record(nid, shabad_id=sid)
         rec["page"], rec["pages"], rec["seq"] = int(nid.split(":")[1]), pages, int(nid.split(":")[2])
