@@ -13,7 +13,7 @@ already use, so a mark and a parser record compare directly.
   mark = {"mark_id", "book_key", "kind": notation | description | skip,
           "start": {"page", "y"}, "end": {"page", "y"}, "page_sizes": {"152": [w, h]},
           "shabad": {"source", "shabad_id", "line_id", "text", "query"} | None,
-          "raag": {"printed", "key", "parent_key"} | None, "taal": {"printed", "key"} | None,
+          "raag": {"printed", "key", "parent_key"[, "thaat"]} | None, "taal": {"printed", "key"} | None,
           "note", "by", "at"}
 
 What the pipeline makes of them:
@@ -35,7 +35,7 @@ import re
 
 from lib.notation import SCHEMA_VERSION, VOCAB_VERSION, content_hash, make_id
 from lib.notation_review import _overlap_1d, iou
-from lib.notation_vocab import normalise_raag, normalise_taal, raag_key_from_corpus, taal_info
+from lib.notation_vocab import THAATS, normalise_raag, normalise_taal, raag_key_from_corpus, taal_info
 from lib.paths import MARKS_DIR
 
 MARKS_VERSION = "0.1.0"
@@ -224,10 +224,14 @@ def _raag_of(raag: dict | None) -> dict | None:
     if not raag or not (raag.get("printed") or raag.get("key")):
         return None
     key, parent, conf = raag.get("key"), raag.get("parent_key"), 1.0
-    if not key and raag.get("printed"):
-        got = normalise_raag(raag["printed"])
+    got = normalise_raag(raag["printed"]) if raag.get("printed") else None
+    if not key and got:
         key, parent, conf = got["key"], got["parent"], got["confidence"]
-    return {"printed": raag.get("printed"), "key": key, "parent_key": parent, "confidence": conf}
+    out = {"printed": raag.get("printed"), "key": key, "parent_key": parent, "confidence": conf}
+    thaat = raag.get("thaat") or (got or {}).get("thaat")      # the thaat the owner picked, else the one typed with the name
+    if thaat in THAATS:
+        out["thaat"] = thaat
+    return out
 
 
 def _taal_of(taal: dict | None) -> dict | None:
@@ -292,8 +296,10 @@ def description_note(mark: dict, n: int, book: str, book_dir: str, images_dir: s
     # and a crop written under the notation's name (book-PPPP-901-1.png) would overwrite the notation's first crop
     nid = "%s:raag:%04d:m%d" % (book, mark["start"]["page"], n)
     images = _cut_images(nid, ext, book_dir, images_dir, page_files) if cut else []
-    return {"n": n, "book_key": book, "raag": {"printed": raag.get("printed"), "key": raag.get("key"),
-                                               "parent_key": raag.get("parent_key"), "confidence": raag.get("confidence")},
+    named = {"printed": raag.get("printed"), "key": raag.get("key"), "parent_key": raag.get("parent_key"), "confidence": raag.get("confidence")}
+    if raag.get("thaat"):
+        named["thaat"] = raag["thaat"]
+    return {"n": n, "book_key": book, "raag": named,
             "heading": (mark.get("raag") or {}).get("printed") or "", "page": mark["start"]["page"], "pages": pages_of(mark),
             "text": mark.get("note") or "", "image": images[0] if images else None, "images": images, "mark_id": mark["mark_id"]}
 

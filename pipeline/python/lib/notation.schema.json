@@ -75,7 +75,7 @@
   "$defs": {
     "raagRef": {
       "type": "object",
-      "properties": {"printed": {"type": "string"}, "key": {"type": ["string", "null"]}, "parent_key": {"type": ["string", "null"]}, "confidence": {"type": "number"}}
+      "properties": {"printed": {"type": "string"}, "key": {"type": ["string", "null"]}, "parent_key": {"type": ["string", "null"]}, "thaat": {"type": ["string", "null"]}, "confidence": {"type": "number"}}
     },
     "taalRef": {
       "type": "object",

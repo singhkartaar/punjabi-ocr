@@ -35,7 +35,7 @@ from lib import notation  # noqa: E402
 from lib.notation import merge_style, notation_slug  # noqa: E402
 from lib.notation_marks import (MARKS_VERSION, apply_marks, compare, description_note, mark_to_record,  # noqa: E402
                                 pages_of, read_marks, seq_for)
-from lib.notation_vocab import RAAGS, TAALS, VERSION as VOCAB_VERSION  # noqa: E402
+from lib.notation_vocab import RAAGS, TAALS, THAATS, VERSION as VOCAB_VERSION  # noqa: E402
 from lib.paths import CORPUS_DB, MARKS_DIR, NOTATIONS_DIR, OCR_DIR, SCRIPTURES_DB, SCRIPTURES_FULL_DB  # noqa: E402
 from lib.writings_manifest import list_sources, load_manifest, parse_source  # noqa: E402
 
@@ -298,7 +298,8 @@ def main():
         # page's list; the aliases are only matched against what is typed, never listed
         print(json.dumps({"version": VOCAB_VERSION,
                           "raags": [{"key": k, "en": v.get("en"), "pa": v.get("pa"), "also": v.get("also") or {}, "parent": v.get("parent"),
-                                     "aliases": v.get("aliases") or {}} for k, v in RAAGS.items()],
+                                     "thaat": v.get("thaat"), "aliases": v.get("aliases") or {}} for k, v in RAAGS.items()],
+                          "thaats": [{"key": k, "en": v.get("en"), "pa": v.get("pa")} for k, v in THAATS.items()],
                           "taals": [{"key": k, "en": v.get("en"), "pa": v.get("pa"), "also": v.get("also") or {}, "matras": v.get("matras"),
                                      "aliases": v.get("aliases") or {}} for k, v in TAALS.items()]}, ensure_ascii=False))
     elif args.cmd == "records":

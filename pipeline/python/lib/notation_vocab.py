@@ -34,6 +34,7 @@ with open(VOCAB_PATH, encoding="utf-8") as _fh:
 VERSION: str = VOCAB["version"]
 RAAGS: dict[str, dict] = {r["key"]: r for r in VOCAB["raags"]}
 TAALS: dict[str, dict] = {t["key"]: t for t in VOCAB["taals"]}
+THAATS: dict[str, dict] = {t["key"]: t for t in VOCAB["thaats"]}
 LAYA: list[dict] = VOCAB["laya"]
 SECTIONS: dict[str, list[str]] = VOCAB["sections"]
 SWARAS: dict = VOCAB["swaras"]
@@ -223,14 +224,52 @@ def _script(text: str) -> str:
     return "pa" if _GURMUKHI_RX.search(text or "") else "en"
 
 
+_THAAT_WORD = r"(?:ਥਾਟ|ਠਾਟ|ਥਾਠ|ਠਾਠ|thaa?th?|that)"
+_NAME_EDGE = r"\u0a00-\u0a7fA-Za-z"
+
+
+def _thaat_patterns() -> list[tuple[str, list]]:
+    """Per thaat, longest spelling first: the name after the word ("ਥਾਟ-ਖਮਾਜ"), then before it ("ਪੂਰਵੀ ਥਾਟ"), in brackets or bare."""
+    names = sorted(((a, t["key"]) for t in THAATS.values() for a in t["aliases"]["pa"] + t["aliases"]["en"]),
+                   key=lambda x: len(x[0]), reverse=True)
+    after, before = [], []
+    for name, key in names:
+        n = re.escape(name)
+        a = r"(?<![%s])%s\s*[-:–—]?\s*%s(?![%s])" % (_NAME_EDGE, _THAAT_WORD, n, _NAME_EDGE)
+        b = r"(?<![%s])%s\s*-?\s*%s(?![%s])" % (_NAME_EDGE, n, _THAAT_WORD, _NAME_EDGE)
+        for group, body in ((after, a), (before, b)):
+            group.append((key, [re.compile(r"\(\s*" + body + r"\s*\)", re.I), re.compile(body, re.I)]))
+    return after + before
+
+
+_THAAT_RX = _thaat_patterns()
+
+
+def split_thaat(text: str) -> tuple[str | None, str]:
+    """
+    ('purvi', 'ਰਾਗੁ ਬਸੰਤੁ ') from 'ਰਾਗੁ ਬਸੰਤੁ (ਪੂਰਵੀ ਥਾਟ)'; ('khamaj', 'ਰਾਗ-ਸੋਰਠਿ ') from 'ਰਾਗ-ਸੋਰਠਿ ਥਾਟ-ਖਮਾਜ':
+    the thaat a heading names beside its raag, and the text without it. A raag is sung in more than one thaat
+    (Basant in Purvi, in Marva, in Bilaval), so the thaat is kept with the raag; and a thaat's name is a raag's
+    name too (Marva, Bhairav, Kafi), so it must not be read as the raag.
+    """
+    for key, patterns in _THAAT_RX:
+        for rx in patterns:
+            m = rx.search(text or "")
+            if m:
+                return key, text[:m.start()] + " " + text[m.end():]
+    return None, text or ""
+
+
 def normalise_raag(text: str, script: str | None = None) -> dict:
     """
-    @returns {"key", "parent", "confidence", "method"}; key None when unknown.
+    @returns {"key", "parent", "confidence", "method", "thaat"}; key None when unknown.
     The parenthesised variant a heading adds -- "ਸਾਰੰਗ (ਬਿੰਦ੍ਰਾਬਨੀ ਸਾਰੰਗ)" --
     is the more specific name, so it is tried first and the bare name is the
-    fallback and the parent.
+    fallback and the parent. The thaat a heading names -- "ਬਸੰਤ (ਮਾਰਵਾ ਥਾਟ)" --
+    is taken out first and given back as "thaat" (None when none is named).
     """
     script = script or _script(text)
+    thaat, text = split_thaat(text or "")
     index = _RAAG_PA if script == "pa" else _RAAG_EN
     fuzzy = FUZZY_RAAG if script == "pa" else None
     inner = re.findall(r"\(([^()]+)\)", text or "")
@@ -250,7 +289,7 @@ def normalise_raag(text: str, script: str | None = None) -> dict:
         base = index.lookup(outer, None)["key"]
         if base and base != key and not parent:
             parent = base
-    return {"key": key, "parent": parent, "confidence": hit["confidence"], "method": hit["method"]}
+    return {"key": key, "parent": parent, "confidence": hit["confidence"], "method": hit["method"], "thaat": thaat}
 
 
 def normalise_taal(text: str, script: str | None = None) -> dict:

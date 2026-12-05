@@ -195,13 +195,16 @@ def is_heading_like(text: str) -> bool:
     if words <= 12 and re.search("ਰਾਗ", t) and re.search("ਤਾਲ", t) and (re.match(r"^\s*[੦-੯0-9]+[.)]", t) or "(" in t):
         return True
     if len(t.split()) <= 4:
-        return normalise_taal(t)["method"] == "alias" or normalise_raag(t)["method"] == "alias"
+        if normalise_taal(t)["method"] == "alias":
+            return True
+        r = normalise_raag(t)
+        return r["method"] == "alias" or bool(r["thaat"] and not r["key"])       # "ਥਾਟ - ਕਾਫ਼ੀ" alone: a raag description's own heading
     return False
 
 
 def parse_heading(text: str) -> dict:
     """
-    {"raw", "number", "raag": {"printed", "key", "parent_key", "confidence"} | None,
+    {"raw", "number", "raag": {"printed", "key", "parent_key", "confidence"[, "thaat"]} | None,
      "taal": {"printed", "key", "matras", "laya", "confidence"} | None,
      "laya", "section": {"kind", "n"} | None, "reet_of": str | None}
     """
@@ -241,6 +244,8 @@ def parse_heading(text: str) -> dict:
     if r["key"]:
         printed = re.sub(r"\s+", " ", re.sub(r"[,;:]+", " ", remainder)).strip(" -–—.")
         raag = {"printed": printed, "key": r["key"], "parent_key": r["parent"], "confidence": r["confidence"]}
+        if r.get("thaat"):
+            raag["thaat"] = r["thaat"]               # "ਬਸੰਤ (ਪੂਰਵੀ ਥਾਟ)": the same raag in another thaat is another form of it
     if taal:
         taal["laya"] = laya
         if taal["matras"] is None and printed_matras:

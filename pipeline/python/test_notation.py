@@ -76,6 +76,26 @@ class VocabTests(unittest.TestCase):
         got = normalise_raag("ਰਾਗ ਸਾਰੰਗ (ਬਿੰਦ੍ਰਾਬਨੀ ਸਾਰੰਗ)")
         self.assertEqual((got["key"], got["parent"], got["method"]), ("brindavani_sarang", "sarang", "alias"))
 
+    def test_the_thaat_a_heading_names_is_kept_with_the_raag_and_never_read_as_the_raag(self):
+        # the same list as packages/search-core/test/notation.test.js: (heading, raag, thaat)
+        rows = [("ਰਾਗ ਬਸੰਤ (ਮਾਰਵਾ ਥਾਟ)", "basant", "marva"), ("ਰਾਗੁ ਬਸੰਤੁ (ਪੂਰਵੀ ਥਾਟ)", "basant", "purvi"), ("ਰਾਗੁ-ਬਸੰਤੁ ਥਾਟ-ਬਿਲਾਵਲ", "basant", "bilaval"),
+                ("ਰਾਗ-ਸੋਰਠਿ ਥਾਟ-ਖਮਾਜ", "sorath", "khamaj"), ("ਰਾਗੁ-ਮਾਰੂ ਥਾਟ-ਕਲਿਆਨ", "maru", "kalyan"), ("ਗਉੜੀ (ਭੈਰਵ ਥਾਟ)", "gauri", "bhairav"),
+                ("ਰਾਗ ਭੈਰਵੀ ਥਾਟ ਭੈਰਵੀ", "bhairavi", "bhairavi"), ("ਰਾਗ ਕਲਿਆਣ ਠਾਟ ਬਿਲਾਵਲ", "kalyan", "bilaval"), ("Basant (Purvi thaat)", "basant", "purvi"),
+                ("ਰਾਗ ਮਾਰਵਾ", "marva", None), ("ਗਉੜੀ ਪੂਰਬੀ", "gauri_purbi", None), ("ਆਸਾ ਕਾਫੀ", "asa_kafi", None), ("ਮਾਰਵਾ ਥਾਟ", None, "marva")]
+        for text, key, thaat in rows:
+            with self.subTest(heading=text):
+                got = normalise_raag(text)
+                self.assertEqual((got["key"], got["thaat"]), (key, thaat))
+        from lib.notation_text import parse_heading
+        from lib.notation_vocab import THAATS, section_label
+        self.assertEqual(len(THAATS), 10)
+        for r in RAAGS.values():                     # the thaat a raag is usually set in is one of the ten
+            self.assertIn(r.get("thaat"), list(THAATS) + [None], r["key"])
+        two = [parse_heading(t)["raag"] for t in ("ਰਾਗੁ ਬਸੰਤੁ (ਪੂਰਵੀ ਥਾਟ) ਏਕ ਤਾਲ", "ਰਾਗ ਬਸੰਤ (ਮਾਰਵਾ ਥਾਟ) ਤੀਨ ਤਾਲ")]
+        self.assertEqual([(r["key"], r["thaat"]) for r in two], [("basant", "purvi"), ("basant", "marva")])       # one raag, two forms
+        self.assertNotIn("thaat", parse_heading("ਰਾਗ ਬਸੰਤ ਤੀਨ ਤਾਲ")["raag"])
+        self.assertEqual(section_label("ਔਤਰਾ"), ("antara", None))                # the OCR's ਔ for ਅੰ
+
     def test_keys_are_slugs_and_aliases_unique_within_a_script(self):
         seen_pa, seen_en = {}, {}
         for key, r in RAAGS.items():
@@ -2692,6 +2712,23 @@ class MarksTests(unittest.TestCase):
         self.assertEqual(_taal_of({"printed": "ਚਾਰਤਾਲ (ਅਸਥਾਈ) as printed", "key": "chautaal"})["matras"], 12)     # a name the vocabulary cannot read
         self.assertEqual(_taal_of({"printed": "ਝਪਤਾਲ", "key": "teentaal"})["matras"], 16)                        # the key is the owner's word
         self.assertIsNone(_taal_of({"printed": "ਕੋਈ ਤਾਲ", "key": None})["key"])
+
+    def test_a_mark_keeps_the_thaat_its_raag_is_set_in(self):
+        # one raag in two thaats is two forms (Darpan part 2 pp. 299-300: Basant in Purvi, then in Marva): the thaat the owner
+        # picked, else the one typed with the name, goes with the raag; a mark that names none carries none
+        from lib.notation_marks import _raag_of, mark_to_record
+        self.assertEqual(_raag_of({"printed": "ਬਸੰਤ", "key": "basant", "thaat": "marva"})["thaat"], "marva")
+        typed = _raag_of({"printed": "ਬਸੰਤ (ਪੂਰਵੀ ਥਾਟ)", "key": None})
+        self.assertEqual((typed["key"], typed["thaat"]), ("basant", "purvi"))
+        self.assertEqual(_raag_of({"printed": "ਬਸੰਤ (ਪੂਰਵੀ ਥਾਟ)", "key": "basant", "thaat": "bilaval"})["thaat"], "bilaval")     # the pick is the owner's word
+        self.assertNotIn("thaat", _raag_of({"printed": "ਬਸੰਤ", "key": "basant"}))
+        self.assertNotIn("thaat", _raag_of({"printed": "ਬਸੰਤ", "key": "basant", "thaat": "no-such-thaat"}))
+        a, b = self._mark("ma", (9, 100), (9, 900)), self._mark("mb", (10, 100), (10, 900))
+        a["raag"], b["raag"] = {"printed": "ਬਸੰਤ", "key": "basant", "thaat": "purvi"}, {"printed": "ਬਸੰਤ", "key": "basant", "thaat": "marva"}
+        recs = [mark_to_record(m, self._book(), {}, 1, None, None, {}, cut=False) for m in (a, b)]
+        self.assertEqual([r["heading"]["raag"]["thaat"] for r in recs], ["purvi", "marva"])
+        for r in recs:
+            self.assertEqual(validate(r), [])
 
     def test_a_description_and_the_notation_after_it_on_one_page_keep_their_own_crops(self):
         # Prachin Reet Ratnavali part 1, p. 55 (5 December 2026): the raag's description down to the shabad's heading, the notation

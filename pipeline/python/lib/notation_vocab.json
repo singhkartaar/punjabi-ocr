@@ -1,6 +1,6 @@
 {
- "version": "2026.12.1",
- "_about": "Raags, taals and notation symbols the keertan books print, keyed once for both the pipeline and the web app. The mirror packages/search-core/src/notation-vocab.json must be byte-identical (tools/sync-notation-vocab.mjs). English aliases marked in `banidb` are the spellings BaniDB's /v2/raags returns; the corpus's shabads.raag is checked against them by a corpus-gated test. Sections carry Devanagari and Latin labels too; a Paluskar book (sam 1, khali +, tali as matra numbers, duration marks under the bols) is not parsed in this version. `also` (optional, on a raag or a taal) lists the other names it is commonly known by, for display beside `pa`/`en` (Chautaal / Chartaal); every one is an alias too.",
+ "version": "2026.12.2",
+ "_about": "Raags, taals and notation symbols the keertan books print, keyed once for both the pipeline and the web app. The mirror packages/search-core/src/notation-vocab.json must be byte-identical (tools/sync-notation-vocab.mjs). English aliases marked in `banidb` are the spellings BaniDB's /v2/raags returns; the corpus's shabads.raag is checked against them by a corpus-gated test. Sections carry Devanagari and Latin labels too; a Paluskar book (sam 1, khali +, tali as matra numbers, duration marks under the bols) is not parsed in this version. `also` (optional, on a raag or a taal) lists the other names it is commonly known by, for display beside `pa`/`en` (Chautaal / Chartaal); every one is an alias too. thaats: the ten thaats a heading may name beside its raag (\"ਬਸੰਤ (ਪੂਰਵੀ ਥਾਟ)\"); the thaat named is kept with the raag, never read as the raag.",
  "raags": [
   {
    "key": "sri_raag",
@@ -3892,6 +3892,177 @@
    "uncertain": "vibhag division unverified"
   }
  ],
+ "thaats": [
+  {
+   "key": "bilaval",
+   "en": "Bilaval",
+   "pa": "ਬਿਲਾਵਲ",
+   "aliases": {
+    "pa": [
+     "ਬਿਲਾਵਲ",
+     "ਬਿਲਾਵਲੁ"
+    ],
+    "en": [
+     "Bilaval",
+     "Bilaaval",
+     "Bilawal",
+     "Bilaawal"
+    ]
+   }
+  },
+  {
+   "key": "kalyan",
+   "en": "Kalyan",
+   "pa": "ਕਲਿਆਨ",
+   "aliases": {
+    "pa": [
+     "ਕਲਿਆਨ",
+     "ਕਲਿਆਣ",
+     "ਕਲਯਾਣ"
+    ],
+    "en": [
+     "Kalyan",
+     "Kalyaan",
+     "Kalian",
+     "Kalyaana",
+     "Kaliaan"
+    ]
+   }
+  },
+  {
+   "key": "khamaj",
+   "en": "Khamaj",
+   "pa": "ਖਮਾਜ",
+   "aliases": {
+    "pa": [
+     "ਖਮਾਜ",
+     "ਖਮਾਚ"
+    ],
+    "en": [
+     "Khamaj",
+     "Khamaaj",
+     "Khamach"
+    ]
+   }
+  },
+  {
+   "key": "bhairav",
+   "en": "Bhairav",
+   "pa": "ਭੈਰਵ",
+   "aliases": {
+    "pa": [
+     "ਭੈਰਵ",
+     "ਭੈਰਉ",
+     "ਭੈਰੋਂ",
+     "ਭੈਰੋ"
+    ],
+    "en": [
+     "Bhairav",
+     "Bhairao",
+     "Bhairon",
+     "Bhairo"
+    ]
+   }
+  },
+  {
+   "key": "purvi",
+   "en": "Purvi",
+   "pa": "ਪੂਰਵੀ",
+   "aliases": {
+    "pa": [
+     "ਪੂਰਵੀ",
+     "ਪੂਰਬੀ",
+     "ਪੂਰ੍ਵੀ"
+    ],
+    "en": [
+     "Purvi",
+     "Poorvi",
+     "Purbi",
+     "Poorbi",
+     "Poorbee"
+    ]
+   }
+  },
+  {
+   "key": "marva",
+   "en": "Marva",
+   "pa": "ਮਾਰਵਾ",
+   "aliases": {
+    "pa": [
+     "ਮਾਰਵਾ"
+    ],
+    "en": [
+     "Marva",
+     "Marwa"
+    ]
+   }
+  },
+  {
+   "key": "kafi",
+   "en": "Kafi",
+   "pa": "ਕਾਫੀ",
+   "aliases": {
+    "pa": [
+     "ਕਾਫੀ",
+     "ਕਾਫ਼ੀ"
+    ],
+    "en": [
+     "Kafi",
+     "Kaafee",
+     "Kaafi"
+    ]
+   }
+  },
+  {
+   "key": "asavari",
+   "en": "Asavari",
+   "pa": "ਆਸਾਵਰੀ",
+   "aliases": {
+    "pa": [
+     "ਆਸਾਵਰੀ"
+    ],
+    "en": [
+     "Asavari",
+     "Aasaavaree",
+     "Asawari",
+     "Aasaawaree"
+    ]
+   }
+  },
+  {
+   "key": "bhairavi",
+   "en": "Bhairavi",
+   "pa": "ਭੈਰਵੀ",
+   "aliases": {
+    "pa": [
+     "ਭੈਰਵੀ"
+    ],
+    "en": [
+     "Bhairavi",
+     "Bhairvi"
+    ]
+   }
+  },
+  {
+   "key": "todi",
+   "en": "Todi",
+   "pa": "ਟੋਡੀ",
+   "aliases": {
+    "pa": [
+     "ਟੋਡੀ",
+     "ਤੋੜੀ",
+     "ਟੋੜੀ",
+     "ਤੋਡੀ"
+    ],
+    "en": [
+     "Todi",
+     "Todee",
+     "Tori",
+     "Todhi"
+    ]
+   }
+  }
+ ],
  "laya": [
   {
    "key": "vilambit",
@@ -3982,7 +4153,8 @@
    "अंतरा",
    "अन्तरा",
    "Antara",
-   "Antra"
+   "Antra",
+   "ਔਤਰਾ"
   ],
   "sanchari": [
    "ਸੰਚਾਰੀ",
