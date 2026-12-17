@@ -7,7 +7,7 @@
 pymupdf>=1.24.0          # rasterising; renders CCITT G4, JBIG2 and JPEG-tiled pages alike
 pytesseract>=0.3.10      # needs the Tesseract binary: winget install UB-Mannheim.TesseractOCR
 gurmukhifix              # sihari / nukta reordering of Tesseract's Gurmukhi output
-opencv-python-headless   # deskew, border crop, bleed suppression, stroke width
+opencv-python-headless   # deskew, border crop, bleed suppression, stroke width; video frames (40_frame_match.py)
 Pillow
 numpy>=1.26.0
 regex                    # \X grapheme clusters; the stdlib re has none

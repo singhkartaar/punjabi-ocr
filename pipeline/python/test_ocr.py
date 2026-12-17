@@ -2213,5 +2213,92 @@ class GroundTruthTests(unittest.TestCase):
                              [{"page": 1, "layout": "two-column", "columns": 2, "body_lines": 5, "by_col": [4, 1], "verified": True, "note": ""}])
 
 
+class FrameMatchTests(unittest.TestCase):
+    """lib/frame_match.py: the line on a video frame, found in the corpus; no OCR engine needed."""
+
+    def setUp(self):
+        import numpy as np
+        from lib import frame_match as fm
+        self.np, self.fm = np, fm
+        self.idx = CorpusIndex.from_rows(CORPUS)
+
+    def matcher(self, readings):
+        calls = []
+
+        def read(img):
+            calls.append(1)
+            return readings[len(calls) - 1]
+        return self.fm.FrameMatcher(self.idx, read), calls
+
+    def frame(self, value):
+        """A grey frame whose bottom band is all `value`: equal values are the same subtitle."""
+        a = self.np.full((120, 200), 40, dtype=self.np.uint8)
+        a[90:, 20:180] = value
+        return a
+
+    def test_the_shabad_on_screen_finds_a_noisy_line(self):
+        noisy = "ਭੈ ਕਾਹੂ ਕਉ ਦੇਤ ਨਹ ਨਹ ਭੇ ਮਾਨਤ ਆਨ"
+        self.assertIsNone(match_text(noisy, self.idx, None))           # the whole corpus refuses it
+        m, calls = self.matcher([["ਕਹੁ ਨਾਨਕ ਸੁਨਿ ਰੇ ਮਨਾ ਗਿਆਨੀ ਤਾਹਿ ਬਖਾਨਿ"], ["The English line", noisy]])
+        first, _ = m.frame(self.frame(200))
+        self.assertEqual((first["line_id"], first["shabad_id"], first["shabads"]), (4, 2, 1))
+        second, texts = m.frame(self.frame(90))
+        self.assertEqual((second["line_id"], second["method"], second["ocr"]), (3, "ang-window", noisy))
+        self.assertEqual(texts, ["The English line", noisy])
+
+    def test_shared_text_is_placed_only_by_the_shabad_on_screen(self):
+        shared = "ਨਿਰਭਉ ਜਪੈ ਸਗਲ ਭਉ ਮਿਟੈ ॥"                               # lines 1 and 5, shabads 1 and 3
+        m, _ = self.matcher([[shared], ["ਪ੍ਰਭ ਕਿਰਪਾ ਤੇ ਪ੍ਰਾਣੀ ਛੁਟੈ ॥"], [shared]])
+        alone, _ = m.frame(self.frame(200))
+        self.assertEqual((alone["line_id"], alone["shabad_id"], alone["ang"], alone["shabads"]), (None, None, None, 2))
+        self.assertEqual(alone["text"], shared)
+        self.assertIsNone(m.shabad)                                     # a shared line does not choose the shabad
+        m.frame(self.frame(150))
+        self.assertEqual(m.shabad, 1)
+        placed, _ = m.frame(self.frame(90))
+        self.assertEqual((placed["line_id"], placed["shabad_id"], placed["shabads"]), (1, 1, 2))
+
+    def test_an_unchanged_band_is_not_read_again(self):
+        m, calls = self.matcher([["ਪ੍ਰਭ ਕਿਰਪਾ ਤੇ ਪ੍ਰਾਣੀ ਛੁਟੈ ॥"], ["ਭੈ ਕਾਹੂ ਕਉ ਦੇਤ ਨਹਿ ਨਹਿ ਭੈ ਮਾਨਤ ਆਨ ॥"]])
+        a = m.frame(self.frame(200))
+        b = m.frame(self.frame(200))
+        c = m.frame(self.frame(90))
+        self.assertEqual((len(calls), m.ocr_calls), (2, 2))
+        self.assertIs(a, b)
+        self.assertEqual(c[0]["line_id"], 3)
+
+    def test_segments_join_frames_of_one_line(self):
+        def hit(line_id, text="t"):
+            return {"line_id": line_id, "shabad_id": 1, "ang": 22, "score": 0.9, "method": "global", "text": text}
+        hits = [(0.0, hit(1), []), (1.0, hit(1), []), (2.0, None, []), (3.0, hit(1), []),   # a lost frame
+                (4.0, hit(2), []), (20.0, hit(2), []),                                     # past the gap
+                (21.0, hit(None, "a"), []), (22.0, hit(None, "b"), [])]                    # two shared texts
+        segs = self.fm.segments(hits)
+        self.assertEqual([(s["start"], s["end"], s["frames"], s["line_id"]) for s in segs],
+                         [(0.0, 3.0, 3, 1), (4.0, 4.0, 1, 2), (20.0, 20.0, 1, 2), (21.0, 21.0, 1, None),
+                          (22.0, 22.0, 1, None)])
+
+    def test_ink_is_black_on_white_either_way_round(self):
+        np = self.np
+        dark = np.full((40, 100), 30, dtype=np.uint8)
+        dark[15:25, 20:80] = 240                                        # light text on a dark band
+        light = 255 - dark                                              # dark text on a light band
+        for band in (dark, light):
+            v = self.fm.ink_variants(band)
+            self.assertEqual(int(v[0][20, 50]), 0)
+            self.assertEqual(int(v[0][5, 5]), 255)
+        bright = self.fm.ink_variants(dark)[1]                          # (b): only the brightest pixels
+        self.assertEqual((int(bright[20, 50]), int(bright[5, 5])), (0, 255))
+
+    def test_band_and_kinds(self):
+        g = self.np.arange(100, dtype=self.np.uint8).reshape(100, 1).repeat(4, axis=1)
+        self.assertEqual(self.fm.band_of(g, 0.25).shape, (25, 4))
+        self.assertEqual(int(self.fm.band_of(g, 0.25)[0, 0]), 75)
+        bgr = self.np.zeros((2, 2, 3), dtype=self.np.uint8)
+        bgr[..., 2] = 255                                               # pure red, as OpenCV stores it
+        self.assertEqual(int(self.fm.to_gray(bgr)[0, 0]), 76)
+        self.assertEqual([self.fm.kind_of(p) for p in ("a.MP4", "b.png", "c.txt")], ["video", "image", None])
+
+
 if __name__ == "__main__":
     unittest.main()
