@@ -296,6 +296,55 @@ the same account, so they share the limit: run one at a time. Short
 works of a page or two (the Raags-PU excerpts) go into one release for
 all of them with `--release <name>` instead of a release apiece.
 
+## 5c. The Gurbani line on a recording
+
+A recording of keertan or katha often shows the line being sung along the
+bottom of the screen. `40_frame_match.py` reads that band on video frames or
+screenshots and finds the line in the corpus, so the audio can be lined up
+with the shabad: which line, of which shabad, from when to when. It needs
+only Tesseract with `pan`, OpenCV (in `requirements-ocr.txt`) and a corpus
+database (README, "Scripture"); no GPU.
+
+```bash
+cd pipeline/python
+export TESSDATA_PREFIX=<the folder with pan.traineddata>   # see §0
+export CORPUS_DB=<a database with lines(line_id, shabad_id, ang, gurmukhi_uni)>
+python 40_frame_match.py recording.mp4 --out recording.lines.csv     # a frame every second
+python 40_frame_match.py screenshots/ --format json                   # a folder of images, in name order
+python 40_frame_match.py recording.mp4 --all --every 2                # also the frames with no line, and what was read
+```
+
+A video gives one row per run of the same line: `start` and `end` (the
+first and last frame it was seen on, `h:mm:ss.s`), `frames`, and the
+corpus `line_id`, `shabad_id`, `ang`, `text`, with the match `score`,
+`method` (`ang-window`: found inside the shabad already on screen;
+`global`: across the whole corpus) and the `ocr` reading it was found
+from. An image gives one row. `shabads` is how many shabads hold that
+exact text: a heading ("ਗੂਜਰੀ ਮਹਲਾ ੫ ॥") or the invocation is in hundreds,
+so it is placed only inside the shabad already on screen and otherwise
+reported by its text with the ids empty. The line on screen is always the
+corpus text; nothing the OCR read is passed on as Gurbani. A summary goes
+to stderr; the exit status is 2 when no line was found anywhere.
+
+What to change when it finds little (`--all` shows what the OCR read):
+
+- `--band 0.35` is the bottom fraction of the frame that is read. Raise it
+  when the line sits higher; lower it when the picture above is busy.
+- `--every 1` is the seconds between frames. A subtitle stays up for
+  several seconds, so 1 is plenty; a frame whose band has not changed is
+  not read again.
+- `--tess-lang pan` is the default; `pan+eng` turns Gurmukhi letters of a
+  subtitle into Latin ones.
+- A frame is read in 0.4-0.6 s on a laptop CPU, so an hour at one frame a
+  second is 25-35 minutes.
+
+Measured only on made-up frames so far (a Gurmukhi system font at 480p,
+a translation line under it): on two 43-second videos of two shabads, all
+7 verse lines were found, each on all 4 of its frames, when the text sat on
+a plain band, and 6 of 7 when it was outlined straight over a moving
+picture. Real recordings -- broadcast
+fonts, compression, a transliteration line -- are the next measurement.
+
 ## 6. Paid services, only through a cap
 
 Every paid call (Google Vision for OCR, Gemini through Vertex for

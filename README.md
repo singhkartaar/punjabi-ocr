@@ -166,6 +166,14 @@ reviewed on a mid-book window against its crops before it runs whole; the
 review page is written by `30_notation_gt.py --mid`. See `docs/runbook.md`
 §5a and `docs/output-format.md`.
 
+## The Gurbani line on a recording
+
+`40_frame_match.py recording.mp4` reads the line shown along the bottom of a
+keertan or katha video (or a folder of screenshots), finds it in the corpus,
+and writes which line of which shabad was on screen from when to when, to
+line the audio up with the shabad. Tesseract and a corpus database only; see
+`docs/runbook.md` §5c.
+
 ## Paid services, if you choose
 
 Google Cloud Vision costs $1.50 per 1,000 pages and, on the clean scans this

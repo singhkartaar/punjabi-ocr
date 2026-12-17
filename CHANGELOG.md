@@ -1,5 +1,15 @@
 # Changelog -- punjabi-ocr
 
+## Unreleased
+
+- `40_frame_match.py` and `lib/frame_match.py` (a new module): the Gurbani
+  line shown along the bottom of a video or a screenshot, found in the
+  corpus -- one row per run of the same line, with its start and end time,
+  line, shabad and ang. Once a line is found, the next frames are matched
+  inside that shabad first; a heading or the invocation, which many
+  shabads share, does not choose the shabad. Tests in `test_ocr.py`
+  (`FrameMatchTests`); `docs/runbook.md` §5c.
+
 ## 1.3.0
 
 Keertan notation books. A work declared `kind: notation` (a book of
